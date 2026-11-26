@@ -29,6 +29,6 @@
     <div class="container hero-categories">
         <a href="{{ route('catalog.index', ['kategori' => 'snack']) }}"><span class="category-emoji">🥨</span><span><strong>Snack favorit</strong><small>{{ $snackCount }} pilihan, renyah di setiap gigitan</small></span><span class="category-arrow">↗</span></a>
         <a href="{{ route('catalog.index', ['kategori' => 'frozen']) }}"><span class="category-emoji">❄️</span><span><strong>Frozen food</strong><small>{{ $frozenCount }} pilihan praktis untuk kapan saja</small></span><span class="category-arrow">↗</span></a>
-        <a href="{{ route('about') }}#pesanan-partai"><span class="category-emoji">✦</span><span><strong>Belanja jumlah besar</strong><small>Harga bisa disesuaikan</small></span><span class="category-arrow">↗</span></a>
+        <a href="{{ route('packages.index') }}"><span class="category-emoji">✦</span><span><strong>Paket usaha</strong><small>Mulai jualan bersama Al Nusha</small></span><span class="category-arrow">↗</span></a>
     </div>
 </section>

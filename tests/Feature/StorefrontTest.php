@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Order;
 use App\Models\Product;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class StorefrontTest extends TestCase
@@ -80,6 +83,77 @@ class StorefrontTest extends TestCase
             ->assertSee('TikTok');
     }
 
+    public function test_business_packages_page_shows_offer_prices_and_menu_items(): void
+    {
+        $response = $this->get(route('packages.index'));
+
+        $response->assertOk()
+            ->assertSee('Rp 5.000.000')
+            ->assertSee('Rp 25.000.000')
+            ->assertSee('Rp 15.000.000')
+            ->assertSee('images/booth.png')
+            ->assertSee('images/gerobak.png');
+
+        foreach (['Siomay', 'Bapao', 'Ekado', 'Siomay Mercon', 'Kwotie', 'Lumpia Kulit Tahu'] as $product) {
+            $response->assertSee($product);
+        }
+    }
+
+    public function test_catalog_displays_the_reference_products_as_individual_products(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $expectedProducts = [
+            ['Kriwil Pedas', '150 gram', 10000],
+            ['Mix Sebring', '150 gram', 10000],
+            ['Poken Keju', '150 gram', 10000],
+            ['Kacang Thailand', '250 gram', 20000],
+            ['Keripik Pisang', '250 gram', 18000],
+            ['Lewo Ori/Pedas', '250 gram', 15000],
+            ['Kacang Mix', '250 gram', 15000],
+            ['Basreng', '250 gram', 18000],
+            ['Soes Coklat', '250 gram', 18000],
+            ['Kacang Thailand', '500 gram', 37000],
+            ['Kriwil Pedas', '1 Ball', 83000],
+            ['Kacang Thailand', '1 Ball', 171000],
+            ['Soes Micky', '1 Ball', 142000],
+            ['Poken Stik', '1 Ball', 97000],
+            ['Pilus Surinah', '1 Ball', 58000],
+            ['Telur Gabus', '1 Ball', 58000],
+            ['Lewo Ori/Pedas', '1 Ball', 70000],
+            ['Basreng', '1 Ball', 84000],
+            ['Seblak Campur', '1 Ball', 92000],
+            ['Makaroni Bantet', '1 Ball', 67000],
+            ['Keripik Pisang Mutiara', '1 Ball', 72000],
+            ['Sale Lidah', '200 gram', 15000],
+            ['Tempe Sagu', '200 gram', 15000],
+            ['Yupi Star', '1 kg', 75000],
+            ['Keripik Singkok Rege', '200 gram', 15000],
+            ['Basreng Ori/Pedas', '1 kg', 80000],
+            ['Sale Lidah', '1 Ball', 180000],
+            ['Tempe Sagu', '1 Ball', 110000],
+            ['Keripik Singkok Rege', '1 Ball', 120000],
+            ['Bungek Ori/Pedas', '1 Ball', 85000],
+        ];
+
+        $activeProducts = Product::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (Product $product): array => [$product->name, $product->unit, $product->price])
+            ->all();
+
+        $this->assertSame($expectedProducts, $activeProducts);
+
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee('product-grid')
+            ->assertSee('Mix Sebring')
+            ->assertSee('Rp 10.000')
+            ->assertDontSee('DAFTAR HARGA AL NUSHA')
+            ->assertDontSee('price-list-card');
+    }
+
     public function test_partnership_form_redirects_to_whatsapp_with_validated_details(): void
     {
         $this->post(route('contact.partnership'), [
@@ -121,17 +195,17 @@ class StorefrontTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->withSession(['cart' => [$product->id => 2]])
+        $response = $this->withSession(['cart' => [$product->id => 2]])
             ->post(route('checkout.store'), [
                 'customer_name' => 'Nusa Pelanggan',
                 'customer_email' => 'buyer@example.com',
                 'customer_phone' => '081234567890',
                 'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-                'payment_method' => 'transfer',
-            ])
-            ->assertRedirect();
+                'payment_method' => 'qris',
+            ]);
 
         $order = Order::with('items')->firstOrFail();
+        $response->assertRedirect(route('orders.show', $order->order_number));
         $this->assertSame(62000, $order->total);
         $this->assertSame('Tahu baso', $order->items->first()->product_name);
         $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 3]);
@@ -140,6 +214,12 @@ class StorefrontTest extends TestCase
             'status' => 'menunggu',
             'payment_status' => 'menunggu',
         ]);
+
+        $this->get(route('orders.show', $order->order_number))
+            ->assertOk()
+            ->assertSee('images/qris.jpeg')
+            ->assertSee('Kirim bukti pembayaran via WhatsApp')
+            ->assertDontSee('Transfer bank');
     }
 
     public function test_checkout_rejects_an_order_above_available_stock(): void
@@ -160,7 +240,7 @@ class StorefrontTest extends TestCase
                 'customer_email' => 'buyer@example.com',
                 'customer_phone' => '081234567890',
                 'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-                'payment_method' => 'transfer',
+                'payment_method' => 'qris',
             ])
             ->assertSessionHasErrors('cart');
 
@@ -168,7 +248,7 @@ class StorefrontTest extends TestCase
         $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 1]);
     }
 
-    public function test_checkout_offers_qris_and_bank_transfer_with_demo_payment_warning(): void
+    public function test_checkout_offers_only_qris_with_its_payment_code(): void
     {
         $product = Product::create([
             'name' => 'Basreng',
@@ -184,10 +264,39 @@ class StorefrontTest extends TestCase
             ->get(route('checkout'))
             ->assertOk()
             ->assertSee('QRIS')
-            ->assertSee('Transfer bank')
+            ->assertSee('Scan QRIS Al Nusha')
             ->assertSee('value="qris" checked', false)
-            ->assertSee('belum ditambahkan')
+            ->assertSee('images/qris.jpeg')
+            ->assertDontSee('Transfer bank')
+            ->assertDontSee('value="transfer"', false)
+            ->assertDontSee('QRIS resmi belum ditambahkan')
+            ->assertDontSee('DEMO')
             ->assertDontSee('Bayar saat pesanan diterima');
+    }
+
+    public function test_checkout_rejects_bank_transfer_payment_method(): void
+    {
+        $product = Product::create([
+            'name' => 'Basreng',
+            'slug' => 'basreng',
+            'category' => 'snack',
+            'price' => 74000,
+            'unit' => '1 ball',
+            'stock' => 1,
+            'is_active' => true,
+        ]);
+
+        $this->withSession(['cart' => [$product->id => 1]])
+            ->post(route('checkout.store'), [
+                'customer_name' => 'Nusa Pelanggan',
+                'customer_email' => 'buyer@example.com',
+                'customer_phone' => '081234567890',
+                'shipping_address' => 'Jl. Contoh No. 1, Bandung',
+                'payment_method' => 'transfer',
+            ])
+            ->assertSessionHasErrors('payment_method');
+
+        $this->assertDatabaseCount('orders', 0);
     }
 
     public function test_checkout_rejects_cash_on_delivery(): void
@@ -451,6 +560,77 @@ class StorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('Semua pesanan')
             ->assertDontSee('Kriwil pedas');
+    }
+
+    public function test_admin_can_upload_a_product_photo_visible_in_the_storefront(): void
+    {
+        Storage::fake('public');
+        $product = Product::create([
+            'name' => 'Basreng',
+            'slug' => 'basreng',
+            'category' => 'snack',
+            'price' => 18000,
+            'unit' => '250 gram',
+            'stock' => 10,
+            'image_url' => 'https://example.com/old-photo.jpg',
+            'is_active' => true,
+        ]);
+
+        $this->authenticateAdmin()
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'category' => $product->category,
+                'price' => $product->price,
+                'unit' => $product->unit,
+                'stock' => $product->stock,
+                'is_active' => true,
+                'image' => UploadedFile::fake()->createWithContent(
+                    'basreng.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf5kAAAAASUVORK5CYII='),
+                ),
+            ])
+            ->assertRedirect(route('admin.products.index'));
+
+        $product->refresh();
+        $this->assertStringStartsWith('/storage/products/', $product->image_url);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'image_url' => $product->image_url]);
+        Storage::disk('public')->assertExists(substr($product->image_url, strlen('/storage/')));
+
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee($product->image_url);
+    }
+
+    public function test_admin_cannot_replace_a_product_photo_with_a_non_image_file(): void
+    {
+        Storage::fake('public');
+        $product = Product::create([
+            'name' => 'Basreng',
+            'slug' => 'basreng',
+            'category' => 'snack',
+            'price' => 18000,
+            'unit' => '250 gram',
+            'stock' => 10,
+            'image_url' => 'https://example.com/old-photo.jpg',
+            'is_active' => true,
+        ]);
+
+        $this->authenticateAdmin()
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'category' => $product->category,
+                'price' => $product->price,
+                'unit' => $product->unit,
+                'stock' => $product->stock,
+                'image' => UploadedFile::fake()->createWithContent('notes.txt', 'not an image'),
+            ])
+            ->assertSessionHasErrors('image');
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'image_url' => 'https://example.com/old-photo.jpg',
+        ]);
+        Storage::disk('public')->assertDirectoryEmpty('products');
     }
 
     private function makeOrder(

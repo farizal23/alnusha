@@ -44,7 +44,7 @@
                             @if($order->payment_status === 'terverifikasi')
                                 Pembayaran sudah diverifikasi. Pesanan menunggu admin memulai proses.
                             @elseif($order->payment_status === 'menunggu')
-                                Pesanan menunggu pembayaran dan verifikasi admin. Minta instruksi pembayaran resmi melalui WhatsApp sebelum membayar.
+                                Pesanan menunggu pembayaran dan verifikasi admin. @if($order->payment_method === 'qris')Scan QRIS berikut untuk membayar, lalu kirim bukti pembayaran melalui WhatsApp.@else Minta instruksi pembayaran melalui WhatsApp sebelum membayar.@endif
                             @else
                                 Pesanan menunggu konfirmasi admin. Hubungi admin melalui WhatsApp untuk informasi lebih lanjut.
                             @endif
@@ -58,6 +58,12 @@
                             Pesanan ini telah dibatalkan. Hubungi admin jika membutuhkan bantuan.
                         @endif
                     </p>
+                    @if(!$order->is_demo && $order->payment_method === 'qris' && $order->payment_status !== 'terverifikasi' && $order->status !== 'dibatalkan')
+                        <div class="payment-qris-details">
+                            <img class="payment-qris-image" src="{{ asset('images/qris.jpeg') }}" alt="Kode pembayaran QRIS Al Nusha">
+                            <p>Gunakan QRIS ini untuk pembayaran pesanan.</p>
+                        </div>
+                    @endif
                     <div class="confirmation-items">
                         @foreach($order->items as $item)
                             <div class="summary-line"><span>{{ $item->product_name }} × {{ $item->quantity }}</span><strong>Rp {{ number_format($item->line_total, 0, ',', '.') }}</strong></div>
@@ -65,7 +71,7 @@
                         <div class="summary-total"><span>Total pesanan</span><strong>Rp {{ number_format($order->total, 0, ',', '.') }}</strong></div>
                     </div>
                     @if(!$order->is_demo && $order->payment_status !== 'terverifikasi' && $order->status !== 'dibatalkan' && $order->payment_method !== 'cod')
-                        <a class="button button-dark button-wide" href="{{ $whatsappPaymentUrl }}" target="_blank" rel="noopener noreferrer">Minta instruksi & kirim bukti via WhatsApp <span>↗</span></a>
+                        <a class="button button-dark button-wide" href="{{ $whatsappPaymentUrl }}" target="_blank" rel="noopener noreferrer">{{ $order->payment_method === 'qris' ? 'Kirim bukti pembayaran via WhatsApp' : 'Minta instruksi & kirim bukti via WhatsApp' }} <span>↗</span></a>
                     @endif
                 </section>
             @endif

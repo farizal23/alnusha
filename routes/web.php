@@ -8,6 +8,7 @@ Route::get('/', [ShopController::class, 'index'])->name('home');
 Route::get('/produk', [ShopController::class, 'catalog'])->name('catalog.index');
 Route::redirect('/snack', '/produk?kategori=snack')->name('catalog.snack');
 Route::redirect('/frozen-food', '/produk?kategori=frozen')->name('catalog.frozen');
+Route::get('/paket-usaha', [ShopController::class, 'packages'])->name('packages.index');
 Route::get('/tentang', [ShopController::class, 'about'])->name('about');
 Route::get('/kontak', [ShopController::class, 'contact'])->name('contact');
 Route::post('/kontak/kerja-sama', [ShopController::class, 'submitPartnership'])->middleware('throttle:5,1')->name('contact.partnership');

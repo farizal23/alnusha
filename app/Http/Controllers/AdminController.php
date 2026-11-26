@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Cookie;
 
 class AdminController extends Controller
@@ -305,12 +306,22 @@ class AdminController extends Controller
             'unit' => ['required', 'string', 'max:80'],
             'stock' => ['required', 'integer', 'min:0', 'max:999999'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image_url' => ['nullable', 'url', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'is_active' => ['sometimes', 'boolean'],
             'is_featured' => ['sometimes', 'boolean'],
         ]);
         $validated['is_active'] = $request->boolean('is_active');
         $validated['is_featured'] = $request->boolean('is_featured');
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->storePublicly('products', 'public');
+
+            if ($path === false) {
+                throw new RuntimeException('Foto produk gagal disimpan. Silakan coba lagi.');
+            }
+
+            $validated['image_url'] = '/storage/'.$path;
+        }
 
         return $validated;
     }

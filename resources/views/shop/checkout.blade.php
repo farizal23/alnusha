@@ -14,9 +14,12 @@
                     <label class="field-label" for="customer_note">Catatan untuk pesanan <span class="optional-label">Opsional</span></label><textarea class="form-input" id="customer_note" name="customer_note" rows="2" maxlength="1000" placeholder="Patokan alamat atau permintaan khusus">{{ old('customer_note') }}</textarea>
                 </section>
                 <section class="form-card"><div class="form-card-heading"><span>02</span><div><h2>Pilih pembayaran</h2><p>Bayar terlebih dahulu, pesanan diproses setelah pembayaran diverifikasi.</p></div></div>
-                    <label class="payment-option"><input type="radio" name="payment_method" value="qris" {{ old('payment_method', 'qris') === 'qris' ? 'checked' : '' }}><span class="payment-symbol">▦</span><span><strong>QRIS <span class="demo-badge">DEMO</span></strong><small>QRIS resmi belum ditambahkan. Minta instruksi pembayaran melalui WhatsApp.</small></span></label>
-                    <label class="payment-option"><input type="radio" name="payment_method" value="transfer" {{ old('payment_method', 'qris') === 'transfer' ? 'checked' : '' }}><span class="payment-symbol">↗</span><span><strong>Transfer bank <span class="demo-badge">DEMO</span></strong><small>Rekening resmi belum ditambahkan. Minta instruksi pembayaran melalui WhatsApp.</small></span></label>
-                    <div class="payment-notice">Jangan transfer atau membayar dengan QR yang tidak diberikan langsung oleh admin Al Nusha.</div>
+                    <label class="payment-option"><input type="radio" name="payment_method" value="qris" {{ old('payment_method', 'qris') === 'qris' ? 'checked' : '' }}><span class="payment-symbol">▦</span><span><strong>QRIS</strong><small>Scan QRIS Al Nusha untuk membayar pesanan.</small></span></label>
+                    <div class="payment-qris-details">
+                        <img class="payment-qris-image" src="{{ asset('images/qris.jpeg') }}" alt="Kode pembayaran QRIS Al Nusha">
+                        <p>Setelah membayar, kirim bukti pembayaran melalui WhatsApp.</p>
+                    </div>
+                    <div class="payment-notice">Jangan membayar dengan QR yang tidak diberikan langsung oleh admin Al Nusha.</div>
                 </section>
             </div>
             <aside class="summary-card checkout-summary"><h2>Pesananmu</h2>
@@ -26,7 +29,7 @@
                 <p class="summary-hint">Biaya pengiriman dapat berubah untuk produk frozen dan pesanan partai besar. Kami akan konfirmasi sebelum pesanan diproses.</p>
                 <div class="summary-total"><span>Total sementara</span><strong>Rp {{ number_format($subtotal + $shippingCost, 0, ',', '.') }}</strong></div>
                 <button class="button button-dark button-wide" type="submit">Buat pesanan <span>↗</span></button>
-                <p class="secure-note">✓ Kirim bukti pembayaran melalui WhatsApp. Admin akan memverifikasi sebelum pesanan diproses.</p>
+                <p class="secure-note">✓ Bayar dengan QRIS, lalu kirim bukti melalui WhatsApp. Admin akan memverifikasi sebelum pesanan diproses.</p>
             </aside>
         </form>
     </div></section>

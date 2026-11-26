@@ -32,6 +32,11 @@ class ShopController extends Controller
         return view('shop.about');
     }
 
+    public function packages(): View
+    {
+        return view('shop.packages');
+    }
+
     public function contact(): View
     {
         return view('shop.contact');
@@ -181,7 +186,7 @@ class ShopController extends Controller
             'customer_phone' => ['required', 'string', 'max:30'],
             'shipping_address' => ['required', 'string', 'max:2000'],
             'customer_note' => ['nullable', 'string', 'max:1000'],
-            'payment_method' => ['required', 'in:qris,transfer'],
+            'payment_method' => ['required', 'in:qris'],
         ]);
         $cart = $request->session()->get('cart', []);
 
@@ -304,7 +309,9 @@ class ShopController extends Controller
     private function paymentWhatsAppUrl(Order $order): string
     {
         $paymentMethod = $order->payment_method === 'qris' ? 'QRIS' : 'transfer bank';
-        $message = "Halo Al Nusha, saya ingin meminta instruksi pembayaran pesanan {$order->order_number} melalui {$paymentMethod}. Total pesanan Rp ".number_format($order->total, 0, ',', '.').'. Saya akan mengirim bukti pembayaran di chat ini setelah membayar.';
+        $message = $order->payment_method === 'qris'
+            ? "Halo Al Nusha, saya akan membayar pesanan {$order->order_number} melalui QRIS. Total pesanan Rp ".number_format($order->total, 0, ',', '.').'. Saya akan mengirim bukti pembayaran di chat ini setelah membayar.'
+            : "Halo Al Nusha, saya ingin meminta instruksi pembayaran pesanan {$order->order_number} melalui {$paymentMethod}. Total pesanan Rp ".number_format($order->total, 0, ',', '.').'. Saya akan mengirim bukti pembayaran di chat ini setelah membayar.';
         $phone = preg_replace('/\D+/', '', (string) config('shop.whatsapp_number'));
 
         return 'https://wa.me/'.$phone.'?text='.urlencode($message);

@@ -6,7 +6,7 @@
     <section class="section cart-section"><div class="container narrow-container">
         <div class="page-heading"><span class="eyebrow">TINGGAL SELANGKAH LAGI</span><h1>Keranjang belanja</h1><p>Periksa pilihan lezatmu sebelum melanjutkan.</p></div>
         @if($items->isEmpty())
-            <div class="empty-state cart-empty"><span>♧</span><h3>Keranjangmu masih kosong</h3><p>Yuk, temukan camilan favorit untuk menemani harimu.</p><a class="button button-dark" href="{{ route('catalog.index') }}">Mulai belanja <span>↗</span></a></div>
+            <div class="empty-state cart-empty"><span><svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h2l2.3 11.1a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></span><h3>Keranjangmu masih kosong</h3><p>Yuk, temukan camilan favorit untuk menemani harimu.</p><a class="button button-dark" href="{{ route('catalog.index') }}">Mulai belanja <span>↗</span></a></div>
         @else
             <div class="cart-layout"><div class="cart-items">
                 @foreach($items as $item)

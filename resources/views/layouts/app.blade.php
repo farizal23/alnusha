@@ -17,11 +17,12 @@
         <div class="container header-inner">
             <a class="brand" href="{{ route('home') }}" aria-label="Al Nusha, halaman utama">
                 <span class="brand-mark">an<span>.</span></span>
-                <span class="brand-copy"><strong>al nusha</strong><small>GOOD FOOD, GOOD MOOD</small></span>
+                <span class="brand-copy"><strong>al nusha</strong></span>
             </a>
             <nav class="main-nav" id="main-nav" aria-label="Navigasi utama">
                 <a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>Beranda</a>
                 <a href="{{ route('catalog.index') }}" @class(['active' => request()->routeIs('catalog.*') || request()->routeIs('products.show')])>Produk</a>
+                <a href="{{ route('packages.index') }}" @class(['active' => request()->routeIs('packages.*')])>Paket Usaha</a>
                 <a href="{{ route('about') }}" @class(['active' => request()->routeIs('about')])>Tentang kami</a>
                 <a href="{{ route('contact') }}" @class(['active' => request()->routeIs('contact*')])>Kontak</a>
                 <a href="{{ route('orders.track') }}" @class(['active' => request()->routeIs('orders.track', 'orders.find')])>Lacak Pesanan</a>
@@ -35,7 +36,12 @@
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari produk..." aria-label="Cari produk">
                 </form>
                 <a class="cart-link" href="{{ route('cart.index') }}" aria-label="Keranjang belanja">
-                    <span aria-hidden="true">♧</span><span class="cart-label">Keranjang</span>
+                    <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M3 4h2l2.3 11.1a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6" />
+                        <circle cx="10" cy="20" r="1" />
+                        <circle cx="18" cy="20" r="1" />
+                    </svg>
+                    <span class="cart-label">Keranjang</span>
                     @if(session('cart'))
                         <span class="cart-count">{{ collect(session('cart'))->sum() }}</span>
                     @endif
@@ -59,7 +65,7 @@
             <div>
                 <a class="brand footer-brand" href="{{ route('home') }}">
                     <span class="brand-mark">an<span>.</span></span>
-                    <span class="brand-copy"><strong>al nusha</strong><small>GOOD FOOD, GOOD MOOD</small></span>
+                    <span class="brand-copy"><strong>al nusha</strong></span>
                 </a>
                 <p>Camilan seru dan frozen food favorit, dipilih untuk bikin momen kecil jadi lebih nikmat.</p>
             </div>
@@ -68,6 +74,7 @@
                 <a href="{{ route('catalog.index') }}">Semua produk</a>
                 <a href="{{ route('catalog.index', ['kategori' => 'snack']) }}">Snack pilihan</a>
                 <a href="{{ route('catalog.index', ['kategori' => 'frozen']) }}">Frozen food</a>
+                <a href="{{ route('packages.index') }}">Paket usaha</a>
                 <a href="{{ route('about') }}">Tentang kami</a>
                 <a href="{{ route('contact') }}">Kontak &amp; kerja sama</a>
                 <a href="{{ route('orders.track') }}">Lacak Pesanan</a>
