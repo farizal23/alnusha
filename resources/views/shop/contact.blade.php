@@ -9,7 +9,7 @@
                 <div class="breadcrumbs"><a href="{{ route('home') }}">Beranda</a><span>/</span><span>Kontak</span></div>
                 <span class="eyebrow">KAMI SIAP MEMBANTU</span>
                 <h1>Mari terhubung dan <em>bertumbuh bersama.</em></h1>
-                <p>Hubungi kami untuk pertanyaan pesanan atau ceritakan peluang kerja sama dengan Al Nusha.</p>
+                <p>Hubungi kami untuk pertanyaan produk atau ceritakan peluang kerja sama dengan Al Nusha.</p>
             </div>
             <div class="contact-hero-photo">
                 <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=1100&q=90" alt="Camilan renyah untuk dinikmati bersama">
@@ -25,7 +25,7 @@
                     <aside class="contact-info">
                         <span class="eyebrow">HUBUNGI KAMI</span>
                         <h2>Mulai percakapan</h2>
-                        <p>Tim Al Nusha siap membantu menjawab pertanyaan produk, pesanan partai besar, dan kerja sama usaha.</p>
+                        <p>Tim Al Nusha siap membantu menjawab pertanyaan produk dan kerja sama usaha.</p>
                         <a class="contact-info-link" href="tel:{{ config('shop.contact_phone') }}"><span>Telepon</span><strong>{{ config('shop.contact_phone') }}</strong></a>
                         <a class="contact-info-link" href="https://wa.me/{{ config('shop.whatsapp_number') }}"><span>WhatsApp</span><strong>Chat dengan tim kami ↗</strong></a>
                     </aside>

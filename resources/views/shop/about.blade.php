@@ -19,23 +19,15 @@
     <section class="section about-story">
         <div class="container about-story-grid">
             <div><span class="eyebrow">APA YANG KAMI PERCAYA</span><h2>Rasa enak terasa lebih baik saat dibagikan.</h2></div>
-            <div><p>Karena setiap rumah dan usaha punya kebutuhan yang berbeda, kami menyediakan pilihan snack dan frozen food yang beragam. Dari teman santai sore sampai stok praktis untuk dapur usaha.</p><p>Kami percaya belanja yang nyaman dimulai dari pilihan yang jelas, harga yang transparan, dan komunikasi yang mudah. Untuk pesanan dalam jumlah besar, harga bisa disesuaikan kembali.</p></div>
+            <div><p>Karena setiap rumah dan usaha punya kebutuhan yang berbeda, kami menyediakan pilihan snack dan frozen food yang beragam. Dari teman santai sore sampai stok praktis untuk dapur usaha.</p><p>Kami percaya memilih produk jadi lebih nyaman dengan informasi yang jelas dan harga yang transparan.</p></div>
         </div>
     </section>
 
     <section class="about-values">
         <div class="container about-values-grid">
             <article><span>01</span><h3>Pilihan yang beragam</h3><p>Temukan snack dan frozen food dalam satu tempat untuk momen yang berbeda.</p></article>
-            <article><span>02</span><h3>Belanja yang praktis</h3><p>Jelajahi katalog, pilih produk, dan kirim pesanan dengan langkah sederhana.</p></article>
-            <article><span>03</span><h3>Fleksibel untuk usaha</h3><p>Butuh jumlah lebih banyak? Harga dapat dibicarakan menyesuaikan kebutuhan.</p></article>
-        </div>
-    </section>
-
-    <section class="bulk-banner about-bulk" id="pesanan-partai">
-        <div class="container bulk-inner">
-            <div class="bulk-icon">✳</div>
-            <div><span class="eyebrow">PESANAN PARTAI BESAR</span><h2>Punya kebutuhan khusus atau pesanan banyak?</h2><p>Harga dan pilihan produk bisa disesuaikan kembali. Hubungi tim Al Nusha untuk membicarakan kebutuhanmu.</p></div>
-            <a class="button button-light" href="{{ route('contact') }}">Hubungi kami <span>↗</span></a>
+            <article><span>02</span><h3>Informasi yang jelas</h3><p>Lihat detail produk dan harga sebelum menentukan pilihan.</p></article>
+            <article><span>03</span><h3>Pilihan untuk usaha</h3><p>Temukan produk dan informasi paket usaha Al Nusha.</p></article>
         </div>
     </section>
 @endsection

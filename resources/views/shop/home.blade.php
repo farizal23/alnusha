@@ -31,11 +31,4 @@
         </section>
     @endif
 
-    <section class="bulk-banner" id="pesanan-partai">
-        <div class="container bulk-inner">
-            <div class="bulk-icon">✳</div>
-            <div><span class="eyebrow">UNTUK KAMU YANG PUNYA USAHA</span><h2>Belanja banyak? Kita atur bareng.</h2><p>Pesanan dalam jumlah besar bisa mendapatkan harga yang disesuaikan. Ceritakan kebutuhanmu kepada kami.</p></div>
-            <a class="button button-light" href="{{ route('packages.index') }}">Lihat paket usaha <span>↗</span></a>
-        </div>
-    </section>
 @endsection

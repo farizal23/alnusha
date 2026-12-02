@@ -22,7 +22,7 @@
                 <img src="{{ $heroImage ?? 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=1100&q=90' }}" alt="{{ $heroImageAlt ?? 'Camilan pilihan Al Nusha' }}">
             </div>
             <div class="hero-note note-top"><span class="note-icon">✳</span><span><strong>{{ $snackCount + $frozenCount }} pilihan</strong><small>snack & frozen food</small></span></div>
-            <div class="hero-note note-bottom"><span class="note-icon note-orange">♡</span><span><strong>Pesan mudah</strong><small>langsung dari toko kami</small></span></div>
+            <div class="hero-note note-bottom"><span class="note-icon note-orange">♡</span><span><strong>Info produk</strong><small>detail lengkap di katalog</small></span></div>
             <span class="hero-sparkle sparkle-a">✳</span><span class="hero-sparkle sparkle-b">✴</span>
         </div>
     </div>

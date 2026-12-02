@@ -9,14 +9,12 @@
 </head>
 <body class="admin-body" style="--page-background-image: url('{{ asset('images/latar_belakang.jpg') }}')">
     <header class="admin-topbar"><div class="container admin-topbar-inner">
-        <a class="brand" href="{{ route('admin.dashboard') }}"><span class="brand-mark">an<span>.</span></span><span class="brand-copy"><strong>al nusha</strong><small>ADMIN STUDIO</small></span></a>
+        <a class="brand" href="{{ route('admin.dashboard') }}" aria-label="Dashboard admin Al Nusha"><img class="brand-logo" src="{{ asset('images/logo_alnusha.jpeg') }}" alt="Al Nusha" width="160" height="56"></a>
         <div class="admin-top-actions"><a href="{{ route('home') }}">Lihat toko ↗</a><form method="POST" action="{{ route('admin.logout') }}">@csrf<button type="submit">Keluar</button></form></div>
     </div></header>
     <nav class="admin-nav"><div class="container admin-nav-inner">
         <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>Ringkasan</a>
         <a href="{{ route('admin.products.index') }}" @class(['active' => request()->routeIs('admin.products.*')])>Produk</a>
-        <a href="{{ route('admin.orders.index') }}" @class(['active' => request()->routeIs('admin.orders.*')])>Pesanan</a>
-        <a href="{{ route('admin.customers.index') }}" @class(['active' => request()->routeIs('admin.customers.*')])>Data Pelanggan</a>
     </div></nav>
     @if(session('success') || $errors->any())
         <div class="container flash-wrap">@if(session('success'))<div class="flash flash-success">{{ session('success') }}</div>@endif @if($errors->any())<div class="flash flash-error">{{ $errors->first() }}</div>@endif</div>

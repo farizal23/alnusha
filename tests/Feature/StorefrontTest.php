@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Order;
 use App\Models\Product;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -182,234 +181,48 @@ class StorefrontTest extends TestCase
             ->assertSessionHasErrors(['name', 'phone', 'email', 'partnership_type', 'message']);
     }
 
-    public function test_checkout_records_order_and_decrements_inventory(): void
+    public function test_product_details_are_available_without_cart_or_ordering_controls(): void
     {
-        config(['shop.shipping_fee' => 12000]);
         $product = Product::create([
             'name' => 'Tahu baso',
             'slug' => 'tahu-baso',
             'category' => 'frozen',
             'price' => 25000,
+            'description' => 'Camilan gurih untuk keluarga.',
             'unit' => 'per pack',
             'stock' => 5,
             'is_active' => true,
         ]);
 
-        $response = $this->withSession(['cart' => [$product->id => 2]])
-            ->post(route('checkout.store'), [
-                'customer_name' => 'Nusa Pelanggan',
-                'customer_email' => 'buyer@example.com',
-                'customer_phone' => '081234567890',
-                'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-                'payment_method' => 'qris',
-            ]);
-
-        $order = Order::with('items')->firstOrFail();
-        $response->assertRedirect(route('orders.show', $order->order_number));
-        $this->assertSame(62000, $order->total);
-        $this->assertSame('Tahu baso', $order->items->first()->product_name);
-        $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 3]);
-        $this->assertDatabaseHas('orders', [
-            'order_number' => $order->order_number,
-            'status' => 'menunggu',
-            'payment_status' => 'menunggu',
-        ]);
-
-        $this->get(route('orders.show', $order->order_number))
+        $this->get(route('products.show', $product))
             ->assertOk()
-            ->assertSee('images/qris.jpeg')
-            ->assertSee('Kirim bukti pembayaran via WhatsApp')
-            ->assertDontSee('Transfer bank');
-    }
+            ->assertSee('Tahu baso')
+            ->assertSee('Rp 25.000')
+            ->assertSee('Camilan gurih untuk keluarga.')
+            ->assertSee('Tersedia · 5 per pack')
+            ->assertDontSee('Tambah ke keranjang')
+            ->assertDontSee('name="quantity"', false)
+            ->assertDontSee('Keranjang')
+            ->assertDontSee('Lacak Pesanan');
 
-    public function test_checkout_rejects_an_order_above_available_stock(): void
-    {
-        $product = Product::create([
-            'name' => 'Basreng',
-            'slug' => 'basreng',
-            'category' => 'snack',
-            'price' => 74000,
-            'unit' => '1 ball',
-            'stock' => 1,
-            'is_active' => true,
-        ]);
-
-        $this->withSession(['cart' => [$product->id => 2]])
-            ->post(route('checkout.store'), [
-                'customer_name' => 'Nusa Pelanggan',
-                'customer_email' => 'buyer@example.com',
-                'customer_phone' => '081234567890',
-                'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-                'payment_method' => 'qris',
-            ])
-            ->assertSessionHasErrors('cart');
-
-        $this->assertDatabaseCount('orders', 0);
-        $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 1]);
-    }
-
-    public function test_checkout_offers_only_qris_with_its_payment_code(): void
-    {
-        $product = Product::create([
-            'name' => 'Basreng',
-            'slug' => 'basreng',
-            'category' => 'snack',
-            'price' => 74000,
-            'unit' => '1 ball',
-            'stock' => 1,
-            'is_active' => true,
-        ]);
-
-        $this->withSession(['cart' => [$product->id => 1]])
-            ->get(route('checkout'))
+        $this->get(route('catalog.index'))
             ->assertOk()
-            ->assertSee('QRIS')
-            ->assertSee('Scan QRIS Al Nusha')
-            ->assertSee('value="qris" checked', false)
-            ->assertSee('images/qris.jpeg')
-            ->assertDontSee('Transfer bank')
-            ->assertDontSee('value="transfer"', false)
-            ->assertDontSee('QRIS resmi belum ditambahkan')
-            ->assertDontSee('DEMO')
-            ->assertDontSee('Bayar saat pesanan diterima');
+            ->assertSee('Lihat detail')
+            ->assertDontSee('Tambah Tahu baso ke keranjang')
+            ->assertDontSee('Keranjang');
     }
 
-    public function test_checkout_rejects_bank_transfer_payment_method(): void
+    public function test_public_cart_checkout_order_confirmation_and_tracking_routes_are_removed(): void
     {
-        $product = Product::create([
-            'name' => 'Basreng',
-            'slug' => 'basreng',
-            'category' => 'snack',
-            'price' => 74000,
-            'unit' => '1 ball',
-            'stock' => 1,
-            'is_active' => true,
-        ]);
-
-        $this->withSession(['cart' => [$product->id => 1]])
-            ->post(route('checkout.store'), [
-                'customer_name' => 'Nusa Pelanggan',
-                'customer_email' => 'buyer@example.com',
-                'customer_phone' => '081234567890',
-                'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-                'payment_method' => 'transfer',
-            ])
-            ->assertSessionHasErrors('payment_method');
-
-        $this->assertDatabaseCount('orders', 0);
-    }
-
-    public function test_checkout_rejects_cash_on_delivery(): void
-    {
-        $product = Product::create([
-            'name' => 'Basreng',
-            'slug' => 'basreng',
-            'category' => 'snack',
-            'price' => 74000,
-            'unit' => '1 ball',
-            'stock' => 1,
-            'is_active' => true,
-        ]);
-
-        $this->withSession(['cart' => [$product->id => 1]])
-            ->post(route('checkout.store'), [
-                'customer_name' => 'Nusa Pelanggan',
-                'customer_email' => 'buyer@example.com',
-                'customer_phone' => '081234567890',
-                'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-                'payment_method' => 'cod',
-            ])
-            ->assertSessionHasErrors('payment_method');
-
-        $this->assertDatabaseCount('orders', 0);
-    }
-
-    public function test_customer_can_track_an_order_with_its_number_and_checkout_phone(): void
-    {
-        $order = $this->makeOrder('dikirim', 'terverifikasi');
-        $order->update(['shipping_address' => 'Alamat rahasia pelanggan']);
-        $order->items()->create([
-            'product_name' => 'Basreng',
-            'quantity' => 2,
-            'unit_price' => 74000,
-            'line_total' => 148000,
-        ]);
-
-        $this->post(route('orders.find'), [
-            'order_number' => strtolower($order->order_number),
-            'customer_phone' => '081234567890',
-        ])
-            ->assertOk()
-            ->assertSee($order->order_number)
-            ->assertSee('Dikirim')
-            ->assertSee('Terverifikasi')
-            ->assertSee('Basreng')
-            ->assertDontSee('Alamat rahasia pelanggan')
-            ->assertDontSee('081234567890');
-
-        $this->post(route('orders.find'), [
-            'order_number' => $order->order_number,
-            'customer_phone' => '081111111111',
-        ])
-            ->assertOk()
-            ->assertSee('Pesanan tidak ditemukan')
-            ->assertDontSee($order->order_number);
-    }
-
-    public function test_customer_can_track_demo_order_and_it_is_clearly_marked_as_fictional(): void
-    {
-        $order = $this->makeOrder();
-        $order->update(['is_demo' => true]);
-        $order->items()->create([
-            'product_name' => 'Produk Contoh',
-            'quantity' => 1,
-            'unit_price' => 74000,
-            'line_total' => 74000,
-        ]);
-
-        $this->post(route('orders.find'), [
-            'order_number' => $order->order_number,
-            'customer_phone' => '081234567890',
-        ])
-            ->assertOk()
-            ->assertSee($order->order_number)
-            ->assertSee('DEMO · DATA CONTOH')
-            ->assertSee('tidak ada pembayaran atau pengiriman sungguhan')
-            ->assertSee('Produk Contoh')
-            ->assertDontSee('Minta instruksi &amp; kirim bukti via WhatsApp');
-    }
-
-    public function test_admin_must_verify_transfer_payment_before_processing_order(): void
-    {
-        $order = $this->makeOrder();
-
-        $this->authenticateAdmin()
-            ->patch(route('admin.orders.update', $order), ['status' => 'diproses'])
-            ->assertSessionHasErrors('status');
-
-        $this->patch(route('admin.orders.payment.verify', $order))
-            ->assertRedirect(route('admin.orders.index'));
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => 'terverifikasi',
-            'status' => 'menunggu',
-        ]);
-
-        $this->patch(route('admin.orders.update', $order), ['status' => 'diproses'])
-            ->assertRedirect(route('admin.orders.index'));
-
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'diproses']);
-    }
-
-    public function test_payment_verification_requires_an_admin_session(): void
-    {
-        $order = $this->makeOrder();
-
-        $this->patch(route('admin.orders.payment.verify', $order))
-            ->assertRedirect(route('admin.login'));
-
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'menunggu']);
+        $this->get('/keranjang')->assertNotFound();
+        $this->post('/keranjang/1/tambah')->assertNotFound();
+        $this->patch('/keranjang/1')->assertNotFound();
+        $this->delete('/keranjang/1')->assertNotFound();
+        $this->get('/checkout')->assertNotFound();
+        $this->post('/checkout')->assertNotFound();
+        $this->get('/pesanan/AN-OLD-0001')->assertNotFound();
+        $this->get('/lacak-pesanan')->assertNotFound();
+        $this->post('/lacak-pesanan')->assertNotFound();
     }
 
     public function test_admin_dashboard_requires_an_admin_session(): void
@@ -493,46 +306,7 @@ class StorefrontTest extends TestCase
         $this->assertLessThan(time(), $adminCookie->getExpiresTime());
     }
 
-    public function test_cancelling_an_order_restores_reserved_stock(): void
-    {
-        $product = Product::create([
-            'name' => 'Pilus sarinah',
-            'slug' => 'pilus-sarinah',
-            'category' => 'snack',
-            'price' => 48000,
-            'unit' => '1 ball',
-            'stock' => 3,
-            'is_active' => true,
-        ]);
-        $order = Order::create([
-            'order_number' => 'AN-261107-TEST0001',
-            'customer_name' => 'Nusa Pelanggan',
-            'customer_email' => 'buyer@example.com',
-            'customer_phone' => '081234567890',
-            'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-            'payment_method' => 'transfer',
-            'subtotal' => 96000,
-            'shipping_cost' => 12000,
-            'total' => 108000,
-            'status' => 'menunggu',
-        ]);
-        $order->items()->create([
-            'product_id' => $product->id,
-            'product_name' => $product->name,
-            'quantity' => 2,
-            'unit_price' => $product->price,
-            'line_total' => 96000,
-        ]);
-
-        $this->authenticateAdmin()
-            ->patch(route('admin.orders.update', $order), ['status' => 'dibatalkan'])
-            ->assertRedirect(route('admin.orders.index'));
-
-        $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 5]);
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'dibatalkan']);
-    }
-
-    public function test_admin_product_and_order_management_use_separate_pages(): void
+    public function test_admin_product_management_remains_without_order_or_customer_tools(): void
     {
         Product::create([
             'name' => 'Kriwil pedas',
@@ -548,18 +322,21 @@ class StorefrontTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Ringkasan')
+            ->assertSee('Kelola katalog produk')
             ->assertDontSee('Daftar produk')
-            ->assertDontSee('Semua pesanan');
+            ->assertDontSee('Pesanan')
+            ->assertDontSee('Data pelanggan');
 
         $this->get(route('admin.products.index'))
             ->assertOk()
             ->assertSee('Daftar produk')
             ->assertSee('Kriwil pedas');
 
-        $this->get(route('admin.orders.index'))
-            ->assertOk()
-            ->assertSee('Semua pesanan')
-            ->assertDontSee('Kriwil pedas');
+        $this->get('/admin/pesanan')->assertNotFound();
+        $this->patch('/admin/pesanan/1/pembayaran')->assertNotFound();
+        $this->patch('/admin/pesanan/1')->assertNotFound();
+        $this->get('/admin/pelanggan')->assertNotFound();
+        $this->get('/admin/pelanggan/081234567890')->assertNotFound();
     }
 
     public function test_admin_can_upload_a_product_photo_visible_in_the_storefront(): void
@@ -631,26 +408,6 @@ class StorefrontTest extends TestCase
             'image_url' => 'https://example.com/old-photo.jpg',
         ]);
         Storage::disk('public')->assertDirectoryEmpty('products');
-    }
-
-    private function makeOrder(
-        string $status = 'menunggu',
-        string $paymentStatus = 'menunggu',
-        string $paymentMethod = 'transfer',
-    ): Order {
-        return Order::create([
-            'order_number' => 'AN-261108-'.strtoupper(fake()->bothify('????????')),
-            'customer_name' => 'Nusa Pelanggan',
-            'customer_email' => 'buyer@example.com',
-            'customer_phone' => '081234567890',
-            'shipping_address' => 'Jl. Contoh No. 1, Bandung',
-            'payment_method' => $paymentMethod,
-            'payment_status' => $paymentStatus,
-            'subtotal' => 74000,
-            'shipping_cost' => 12000,
-            'total' => 86000,
-            'status' => $status,
-        ]);
     }
 
     private function authenticateAdmin(): static

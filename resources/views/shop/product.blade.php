@@ -13,14 +13,8 @@
                     <h1>{{ $product->name }}</h1>
                     <p class="detail-price">Rp {{ number_format($product->price, 0, ',', '.') }} <small>/ {{ $product->unit }}</small></p>
                     <p class="detail-description">{{ $product->description ?: 'Pilihan favorit Al Nusha untuk melengkapi momen nikmatmu.' }}</p>
-                    <div class="stock-note"><span class="stock-dot"></span> Tersedia · {{ $product->stock }} {{ $product->unit }}</div>
-                    <form class="detail-add-form" method="POST" action="{{ route('cart.add', $product) }}">
-                        @csrf
-                        <label for="quantity">Jumlah</label>
-                        <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ min($product->stock, 99) }}">
-                        <button class="button button-dark" type="submit">Tambah ke keranjang <span>↗</span></button>
-                    </form>
-                    <div class="detail-perks"><span>✓ Pilihan berkualitas</span><span>✓ Harga transparan</span><span>✓ Aman untuk pesanan</span></div>
+                    <div class="stock-note"><span class="stock-dot"></span> {{ $product->stock > 0 ? 'Tersedia' : 'Stok habis' }} · {{ $product->stock }} {{ $product->unit }}</div>
+                    <div class="detail-perks"><span>✓ Pilihan berkualitas</span><span>✓ Harga transparan</span><span>✓ Cocok untuk keluarga</span></div>
                 </div>
             </div>
         </div>

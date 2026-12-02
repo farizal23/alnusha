@@ -29,7 +29,7 @@ if (menuToggle instanceof HTMLButtonElement && mainNav instanceof HTMLElement) {
         }
     });
 
-    window.matchMedia('(min-width: 701px)').addEventListener('change', (event) => {
+    window.matchMedia('(min-width: 769px)').addEventListener('change', (event) => {
         if (event.matches) {
             closeMenu();
         }

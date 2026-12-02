@@ -81,7 +81,7 @@
                     <h2>Cara daftar</h2>
                     <ol>
                         <li>Konsultasi &amp; survei lokasi</li>
-                        <li>Pembayaran paket kemitraan</li>
+                        <li>Konfirmasi paket kemitraan</li>
                         <li>Pengiriman booth &amp; bahan baku</li>
                         <li>Training &amp; mulai berjualan</li>
                     </ol>

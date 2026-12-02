@@ -26,7 +26,7 @@
             </div>
             <aside class="editor-sidebar form-card">
                 <h2>Pengaturan katalog</h2><p>Pilih produk yang ditampilkan kepada pelanggan.</p>
-                <label class="toggle-row"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->exists ? $product->is_active : true))><span><strong>Tampilkan di toko</strong><small>Pelanggan dapat melihat dan membeli produk.</small></span></label>
+                <label class="toggle-row"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->exists ? $product->is_active : true))><span><strong>Tampilkan di toko</strong><small>Pelanggan dapat melihat produk di katalog.</small></span></label>
                 <label class="toggle-row"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))><span><strong>Produk pilihan</strong><small>Tampilkan sebagai pilihan favorit.</small></span></label>
                 <button class="button button-dark button-wide" type="submit">{{ $product->exists ? 'Simpan perubahan' : 'Tambah produk' }} <span>↗</span></button>
                 <a class="back-to-shop editor-cancel" href="{{ route('admin.products.index') }}">Batal</a>
