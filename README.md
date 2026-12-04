@@ -1,0 +1,169 @@
+# Al Nusha
+
+Aplikasi katalog produk berbasis Laravel untuk menampilkan produk camilan, frozen food, paket usaha, serta informasi kerja sama Al Nusha.
+
+## Fitur
+
+- Katalog produk dan filter kategori `Snack` / `Frozen Food`
+- Pencarian dan detail setiap produk
+- Halaman profil perusahaan, paket usaha, dan kontak
+- Form kerja sama yang meneruskan data ke WhatsApp
+- Dashboard admin untuk mengelola produk
+- Upload foto produk ke penyimpanan publik
+- Halaman login admin dengan proteksi sesi
+
+## Teknologi
+
+- Laravel 13
+- PHP 8.3+
+- Tailwind CSS 4
+- Vite 8
+- SQLite atau MySQL
+- PHPUnit
+
+## Persiapan Lingkungan
+
+Untuk kolaborator baru di Windows:
+
+1. Install PHP 8.3 atau lebih baru.
+2. Aktifkan XAMPP Apache dan MySQL jika menggunakan database MySQL.
+3. Install Composer dan Node.js LTS.
+4. Clone repository:
+
+```powershell
+git clone https://github.com/farizal23/alnusha.git
+cd alnusha
+```
+
+5. Install dependency PHP dan JavaScript:
+
+```powershell
+composer install
+npm install
+```
+
+6. Buat berkas environment:
+
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
+
+## Konfigurasi Database
+
+Default `.env.example` menggunakan SQLite. Buat database SQLite terlebih dahulu:
+
+```powershell
+New-Item -ItemType File -Path database\database.sqlite -Force
+```
+
+Atau ubah konfigurasi `.env` untuk MySQL:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=alnusha
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Setelah itu jalankan migrasi dan data awal:
+
+```powershell
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+```
+
+Konfigurasi admin dan WhatsApp:
+
+```dotenv
+SHOP_ADMIN_EMAIL=admin@example.com
+SHOP_ADMIN_PASSWORD=ganti-kata-sandi
+SHOP_WHATSAPP_NUMBER=6281222720099
+```
+
+Jangan menggunakan kredensial produksi atau kata sandi nyata pada komputer umum. Jangan memasukkan isi `.env` ke Git.
+
+## Menjalankan Aplikasi
+
+Cara satu proses:
+
+```powershell
+composer run dev
+```
+
+Atau jalankan terpisah:
+
+```powershell
+php artisan serve
+npm run dev
+```
+
+Buka `http://127.0.0.1:8000`.
+
+Halaman admin tersedia di `http://127.0.0.1:8000/admin/masuk`.
+
+## Pengujian
+
+```powershell
+php artisan test
+```
+
+Untuk memeriksa format kode PHP:
+
+```powershell
+vendor\bin\pint
+```
+
+## Struktur Penting
+
+- `app/Http/Controllers/ShopController.php` - Katalog publik dan form kerja sama
+- `app/Http/Controllers/AdminController.php` - Login dan CRUD produk
+- `app/Models/Product.php` - Model produk
+- `routes/web.php` - Route publik dan admin
+- `resources/views/` - Tampilan storefront dan dashboard
+- `resources/css/app.css` - Styling aplikasi
+- `database/migrations/` - Struktur database
+- `database/seeders/DatabaseSeeder.php` - Data produk awal
+- `tests/Feature/` - Pengujian fitur aplikasi
+
+## Alur Kolaborasi Git
+
+Selalu mulai dari state terbaru:
+
+```powershell
+git switch main
+git pull origin main
+git switch -c nama-fitur
+```
+
+Contoh nama branch:
+
+- `feature/halaman-baru`
+- `fix/login-admin`
+- `docs/pembaruan-readme`
+
+Simpan perubahan dengan commit yang jelas:
+
+```powershell
+git add .
+git commit -m "Tambah halaman katalog baru"
+git push -u origin nama-fitur
+```
+
+Buat Pull Request ke branch `main` melalui GitHub. Jangan commit hasil build, dependency, berkas `.env`, log, cache, atau folder `node_modules`.
+
+## Sinkronisasi Setelah Ada Perubahan
+
+```powershell
+git pull origin main
+composer install
+npm install
+php artisan migrate
+php artisan storage:link
+npm run build
+```
+
+Repository: https://github.com/farizal23/alnusha
