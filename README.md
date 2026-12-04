@@ -80,13 +80,14 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Setelah itu jalankan migrasi dan data awal:
+Untuk database baru, jalankan migrasi, data awal katalog, dan buat link foto:
 
 ```powershell
-php artisan migrate
-php artisan db:seed
+php artisan migrate --seed
 php artisan storage:link
 ```
+
+Seeder menyiapkan snapshot 39 produk dari katalog lokal, termasuk path untuk 17 foto produk yang tersimpan di repository. Jalankan seed hanya saat menyiapkan database baru. Seeder memperbarui produk yang dikenal dan menonaktifkan produk di luar snapshot; jangan jalankan ulang pada database hosting yang sudah dikelola admin karena perubahan data produk dapat tertimpa.
 
 Konfigurasi admin dan WhatsApp:
 
@@ -109,6 +110,15 @@ php artisan storage:link
 Perintah ini membuat `public/storage` mengarah ke `storage/app/public`, sehingga foto produk dapat diakses melalui URL `/storage/...`. Jika deploy berikutnya menghapus symlink, jalankan perintah tersebut kembali. Pastikan juga web server dapat membaca folder `storage` dan `public/storage`.
 
 Foto produk yang sudah ada di repository akan ikut ter-deploy. Namun, data produk di database tidak ikut melalui Git dan harus tersedia di database hosting agar produk menunjuk ke foto yang benar. Foto baru yang diunggah lewat admin juga tidak otomatis masuk ke Git; gunakan persistent storage dari penyedia hosting atau object storage agar upload tetap ada setelah deploy.
+
+Saat deploy rutin ke hosting yang sudah memiliki database, jalankan migrasi dan link storage tanpa seeding ulang:
+
+```bash
+php artisan migrate --force
+php artisan storage:link
+```
+
+Produk baru dan perubahan yang dilakukan melalui admin tersimpan di database hosting, bukan database lokal di Git. Pastikan database hosting dan penyimpanan foto bersifat persisten agar data tetap ada setelah deploy.
 
 ## Menjalankan Aplikasi
 

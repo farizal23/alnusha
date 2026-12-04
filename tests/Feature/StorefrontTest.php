@@ -98,42 +98,32 @@ class StorefrontTest extends TestCase
         }
     }
 
-    public function test_catalog_displays_the_reference_products_as_individual_products(): void
+    public function test_catalog_displays_seeded_products_and_maps_committed_images(): void
     {
+        $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
         $expectedProducts = [
-            ['Kriwil Pedas', '150 gram', 10000],
-            ['Mix Sebring', '150 gram', 10000],
-            ['Poken Keju', '150 gram', 10000],
-            ['Kacang Thailand', '250 gram', 20000],
-            ['Keripik Pisang', '250 gram', 18000],
-            ['Lewo Ori/Pedas', '250 gram', 15000],
-            ['Kacang Mix', '250 gram', 15000],
-            ['Basreng', '250 gram', 18000],
-            ['Soes Coklat', '250 gram', 18000],
-            ['Kacang Thailand', '500 gram', 37000],
-            ['Kriwil Pedas', '1 Ball', 83000],
-            ['Kacang Thailand', '1 Ball', 171000],
-            ['Soes Micky', '1 Ball', 142000],
-            ['Poken Stik', '1 Ball', 97000],
-            ['Pilus Surinah', '1 Ball', 58000],
-            ['Telur Gabus', '1 Ball', 58000],
-            ['Lewo Ori/Pedas', '1 Ball', 70000],
-            ['Basreng', '1 Ball', 84000],
-            ['Seblak Campur', '1 Ball', 92000],
-            ['Makaroni Bantet', '1 Ball', 67000],
-            ['Keripik Pisang Mutiara', '1 Ball', 72000],
-            ['Sale Lidah', '200 gram', 15000],
-            ['Tempe Sagu', '200 gram', 15000],
-            ['Yupi Star', '1 kg', 75000],
-            ['Keripik Singkok Rege', '200 gram', 15000],
-            ['Basreng Ori/Pedas', '1 kg', 80000],
-            ['Sale Lidah', '1 Ball', 180000],
-            ['Tempe Sagu', '1 Ball', 110000],
-            ['Keripik Singkok Rege', '1 Ball', 120000],
-            ['Bungek Ori/Pedas', '1 Ball', 85000],
+            ['Kriwil pedas', '1 ball', 83000],
+            ['Kacang Thailand', '1 ball', 171000],
+            ['Poken stik', '1 ball', 97000],
+            ['Telur gabus', '1 ball', 53000],
+            ['Lewo ori/pedas', '1 ball', 70000],
+            ['Seblak campur', '1 ball', 92000],
+            ['Makaroni bantet pedas daun jeruk/jagung manis', '1 ball', 67000],
+            ['Keripik pisang', '1 ball', 72000],
+            ['Soes Coklat', '1 ball', 142000],
+            ['Pilus', '1 ball', 56000],
+            ['Basreng ori/pedas', '1 ball', 84000],
+            ['Bungek ori/pedas', '1 ball', 85000],
+            ['Tempe Sagu', '1 ball', 110000],
+            ['Keripik Singkong', '1 ball', 120000],
+            ['Sale Lidah', '1 ball', 180000],
+            ['Makaroni rujak', '1 ball', 50000],
+            ['Kacang Mix', '1 ball', 50000],
         ];
+
+        $this->assertDatabaseCount('products', 39);
 
         $activeProducts = Product::query()
             ->where('is_active', true)
@@ -144,11 +134,21 @@ class StorefrontTest extends TestCase
 
         $this->assertSame($expectedProducts, $activeProducts);
 
+        $localImages = Product::query()
+            ->where('image_url', 'like', '/storage/products/%')
+            ->pluck('image_url');
+
+        $this->assertCount(17, $localImages);
+
+        foreach ($localImages as $imageUrl) {
+            Storage::disk('public')->assertExists(substr($imageUrl, strlen('/storage/')));
+        }
+
         $this->get(route('catalog.index'))
             ->assertOk()
             ->assertSee('product-grid')
-            ->assertSee('Mix Sebring')
-            ->assertSee('Rp 10.000')
+            ->assertSee('Kriwil pedas')
+            ->assertSee('Keripik pisang')
             ->assertDontSee('DAFTAR HARGA AL NUSHA')
             ->assertDontSee('price-list-card');
     }
