@@ -86,6 +86,18 @@ SHOP_WHATSAPP_NUMBER=6281222720099
 
 Jangan menggunakan kredensial produksi atau kata sandi nyata pada komputer umum. Jangan memasukkan isi `.env` ke Git.
 
+## Foto Produk dan Hosting
+
+Gambar yang saat ini ada di repository mencakup aset halaman di `public/images` dan foto produk di `storage/app/public/products`. Setelah deploy ke hosting, jalankan perintah berikut dari direktori aplikasi Laravel:
+
+```bash
+php artisan storage:link
+```
+
+Perintah ini membuat `public/storage` mengarah ke `storage/app/public`, sehingga foto produk dapat diakses melalui URL `/storage/...`. Jika deploy berikutnya menghapus symlink, jalankan perintah tersebut kembali. Pastikan juga web server dapat membaca folder `storage` dan `public/storage`.
+
+Foto produk yang sudah ada di repository akan ikut ter-deploy. Namun, data produk di database tidak ikut melalui Git dan harus tersedia di database hosting agar produk menunjuk ke foto yang benar. Foto baru yang diunggah lewat admin juga tidak otomatis masuk ke Git; gunakan persistent storage dari penyedia hosting atau object storage agar upload tetap ada setelah deploy.
+
 ## Menjalankan Aplikasi
 
 Cara satu proses:
