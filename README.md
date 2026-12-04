@@ -49,6 +49,18 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
+### Fungsi `.env.example`
+
+`.env.example` adalah template konfigurasi untuk membantu setiap kolaborator menyiapkan aplikasi di komputernya sendiri. Salin menjadi `.env`, lalu isi pengaturan yang sesuai untuk lingkungan lokal atau hosting. File `.env` menyimpan konfigurasi privat dan tidak boleh di-commit ke Git.
+
+- `APP_NAME`, `APP_ENV`, dan `APP_URL` mengatur identitas serta alamat aplikasi.
+- `APP_KEY` dibuat oleh `php artisan key:generate`; jangan menyalin key dari lingkungan lain.
+- `DB_CONNECTION` dan `DB_*` mengatur koneksi database.
+- `SHOP_ADMIN_EMAIL` dan `SHOP_ADMIN_PASSWORD` mengatur akun admin.
+- `SHOP_WHATSAPP_NUMBER` mengatur nomor tujuan formulir kerja sama.
+
+Nilai contoh seperti `admin@example.com` dan `ganti-kata-sandi` harus diganti, terutama pada hosting.
+
 ## Konfigurasi Database
 
 Default `.env.example` menggunakan SQLite. Buat database SQLite terlebih dahulu:
